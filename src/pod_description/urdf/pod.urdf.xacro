@@ -1,0 +1,88 @@
+<?xml version="1.0"?>
+<!--
+  LVIO SLAM pod. Frame tree (plan section 2.2):
+
+  base_link -> pod_mount (robot yaml: T_base_link_pod) -> pod_base
+    pod_base -> lidar_mount -> livox_frame -> livox_imu
+    pod_base -> camera_mount -> camera_link   (camera_link -> *_optical_frame comes from
+                                               the realsense node, factory calibration)
+
+  All sensor extrinsics come from config/sensors/extrinsics.yaml (section selected by its
+  'use' key: cad or calibrated). Nothing is hand-typed here.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="lvio_pod">
+  <xacro:arg name="extrinsics" default="$(find pod_bringup)/config/sensors/extrinsics.yaml"/>
+  <xacro:arg name="robot" default="$(find pod_bringup)/config/robots/handheld.yaml"/>
+  <xacro:arg name="meshes" default="true"/>
+
+  <xacro:property name="ext_doc" value="${xacro.load_yaml('$(arg extrinsics)')}"/>
+  <xacro:property name="ext" value="${ext_doc[ext_doc['use']] if ext_doc[ext_doc['use']] else ext_doc['cad']}"/>
+  <xacro:property name="rob" value="${xacro.load_yaml('$(arg robot)')}"/>
+  <xacro:property name="mnt" value="${rob['T_base_link_pod']}"/>
+  <xacro:property name="mesh_on" value="$(arg meshes)"/>
+
+  <xacro:macro name="fixed" params="parent child key">
+    <joint name="${parent}_to_${child}" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${child}"/>
+      <origin xyz="${' '.join(str(v) for v in ext[key]['xyz'])}"
+              rpy="${' '.join(str(v) for v in ext[key]['rpy'])}"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="stl" params="file rgba xyz:='0 0 0' rpy:='0 0 0'">
+    <xacro:if value="${mesh_on}">
+      <visual>
+        <origin xyz="${xyz}" rpy="${rpy}"/>
+        <geometry><mesh filename="package://pod_description/meshes/${file}" scale="0.001 0.001 0.001"/></geometry>
+        <material name="${file}"><color rgba="${rgba}"/></material>
+      </visual>
+    </xacro:if>
+  </xacro:macro>
+
+  <link name="base_link"/>
+  <link name="pod_mount"/>
+  <joint name="base_link_to_pod_mount" type="fixed">
+    <parent link="base_link"/>
+    <child link="pod_mount"/>
+    <origin xyz="${mnt['x']} ${mnt['y']} ${mnt['z']}" rpy="${mnt['roll']} ${mnt['pitch']} ${mnt['yaw']}"/>
+  </joint>
+
+  <!-- pod_base: centre of the base's bottom face, x forward (camera), y left, z up.
+       Printed parts are exported in this frame (mm), so they sit at identity. -->
+  <link name="pod_base">
+    <xacro:stl file="base.stl" rgba="0.25 0.25 0.28 1"/>
+    <xacro:stl file="tower.stl" rgba="0.35 0.35 0.4 1"/>
+    <xacro:stl file="camera_bracket.stl" rgba="0.8 0.4 0.1 1"/>
+  </link>
+  <joint name="pod_mount_to_pod_base" type="fixed">
+    <parent link="pod_mount"/>
+    <child link="pod_base"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- LiDAR: mounting face centre on the tilted plate -->
+  <link name="lidar_mount">
+    <!-- mesh origin is 25.92 mm above its bottom and its connector is on +x: flip it so the
+         connector faces the rear (Mid-360S manual: +X points away from the connector) -->
+    <xacro:stl file="livox_mid360.stl" rgba="0.1 0.1 0.1 1" xyz="0 0 0.02592" rpy="0 0 ${pi}"/>
+  </link>
+  <xacro:fixed parent="pod_base" child="lidar_mount" key="pod_base->lidar_mount"/>
+  <link name="livox_frame"/>
+  <xacro:fixed parent="lidar_mount" child="livox_frame" key="lidar_mount->livox_frame"/>
+  <link name="livox_imu"/>
+  <xacro:fixed parent="livox_frame" child="livox_imu" key="livox_frame->livox_imu"/>
+
+  <!-- Camera: mid point of the two rear M3 holes, x = camera forward -->
+  <link name="camera_mount"/>
+  <xacro:fixed parent="pod_base" child="camera_mount" key="pod_base->camera_mount"/>
+  <link name="camera_link">
+    <visual>
+      <!-- D435 body: 90 x 25 x 25.05 mm, centre 17.5 mm right of camera_link, front glass 4.3 mm ahead -->
+      <origin xyz="${0.0043 - 0.02505/2} -0.0175 0" rpy="0 0 0"/>
+      <geometry><box size="0.02505 0.090 0.025"/></geometry>
+      <material name="d435"><color rgba="0.6 0.6 0.65 1"/></material>
+    </visual>
+  </link>
+  <xacro:fixed parent="camera_mount" child="camera_link" key="camera_mount->camera_link"/>
+</robot>

@@ -1,0 +1,15 @@
+# Unitree Go2 EDU, pod on the Go2 slide plate (universal_mount/README.md).
+# base_link = Go2 trunk origin ("base" in the Unitree URDF).
+#   x: package centre 120 mm ahead of the trunk centre (go2_px)
+#   z: dock rail top 85.5 mm above the trunk origin + 10 mm slide plate
+# VERIFY x and z on the robot (tape measure from the trunk reference, or Unitree CAD).
+T_base_link_pod: {x: 0.120, y: 0.0, z: 0.0955, roll: 0.0, pitch: 0.0, yaw: 0.0}
+
+# Go2 trunk/head below and around the pod, in pod_base (m). The 20 deg LiDAR tilt keeps the
+# back out of the scan; this box catches the head/nose (144 mm ahead of the pod) and the dock.
+# VERIFY on the first Go2 bag.
+crop_box:
+  min: [-0.50, -0.20, -0.45]
+  max: [ 0.30,  0.20,  0.00]
+
+wheel_odom_topic: ""   # e.g. /odom from the Go2 sport-mode state, if a back-end factor is wanted

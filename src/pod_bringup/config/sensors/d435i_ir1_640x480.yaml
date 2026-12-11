@@ -1,0 +1,17 @@
+# D435i infra1 at 640x480 (image_rect_raw: already rectified -> pinhole, zero distortion).
+# Factory values read from /camera/camera/infra1/camera_info (office_loop bag, 2026-12-07).
+# Loaded into the parameter_blackboard node, read by vikit's camera_loader.
+/**:
+  ros__parameters:
+    cam_model: Pinhole
+    cam_width: 640
+    cam_height: 480
+    scale: 1.0
+    cam_fx: 387.0210266113281
+    cam_fy: 387.0210266113281
+    cam_cx: 324.7001953125
+    cam_cy: 242.09288024902344
+    cam_d0: 0.0
+    cam_d1: 0.0
+    cam_d2: 0.0
+    cam_d3: 0.0

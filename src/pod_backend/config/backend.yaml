@@ -1,0 +1,36 @@
+# pod_backend defaults (see src/backend.cpp header). Mapping and localization share this file.
+pod_backend:
+  ros__parameters:
+    mode: mapping              # mapping | localization (needs map_dir)
+    kf_dist: 1.0               # m
+    kf_angle_deg: 10.0
+    map_voxel: 0.1             # stored keyframe clouds and saved map (m)
+    reg_voxel: 0.25            # GICP downsampling (m)
+    max_range: 60.0
+    sc_rings: 20
+    sc_sectors: 60
+    sc_max_range: 40.0
+    sc_thresh: 0.3             # Scan Context distance for a candidate (lower = stricter)
+    sc_candidates: 10
+    loop_radius: 5.0           # also try the nearest old keyframe within this radius (graph estimate)
+    loop_exclude_recent_s: 20.0
+    loop_min_gap_kf: 5
+    submap_kf: 5               # candidate submap: keyframes c-5 .. c+5
+    inlier_dist: 0.3
+    min_overlap: 0.6           # accept a loop only if >= 60 % of points have a neighbour within inlier_dist
+    max_rmse: 0.12
+    max_correction: 2.0        # reject loops that move the graph more than max(this, per_m * path between)
+    max_correction_per_m: 0.05
+    odom_sigma_rot: 0.005      # per keyframe (rad)
+    odom_sigma_trans: 0.02     # per keyframe (m)
+    loop_sigma_rot: 0.02
+    loop_sigma_trans: 0.05
+    gravity_sigma: 0.02        # roll/pitch prior from the gravity-levelled odometry (rad)
+    num_threads: 2             # keep low on small computers
+    save_dir: ""               # "" = ~/pod_maps/<date_time>
+    save_on_exit: true
+    map_dir: ""                # localization: folder written by a mapping run
+    track_period: 1.0          # localization: scan-to-map GICP period (s)
+    target_radius: 30.0
+    lost_after: 5
+    map_publish_period: 10.0

@@ -1,0 +1,11 @@
+name: build
+on: [push, pull_request]
+jobs:
+  docker-colcon:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build workspace in the pod image (Phase 0 check)
+        run: docker build -f docker/Dockerfile -t lvio_pod:ci .
+      - name: Sanity-check CAD extrinsics
+        run: docker run --rm lvio_pod:ci bash -lc '. /pod_ws/install/setup.bash && ros2 run pod_tools cad_extrinsics'

@@ -1,0 +1,105 @@
+# FAST-LIVO2 on the pod: Mid-360S + D435i IR1 (global shutter, emitter off).
+# Extrinsics are the CAD values from `ros2 run pod_tools cad_extrinsics` (replace after Phase 4 calibration).
+#   extrinsic_T/R: LiDAR pose in the IMU frame (same as FAST-LIO).
+#   Rcl/Pcl: LiDAR -> IR1 optical frame, p_cam = Rcl * p_lidar + Pcl (checked in vio.cpp).
+#   The D435i is mounted upside down: the 180 deg roll is inside Rcl, the image is used as is.
+/**:
+  ros__parameters:
+    common:
+      img_topic: "/camera/camera/infra1/image_rect_raw"
+      lid_topic: "/livox/lidar"
+      imu_topic: "/livox/imu"
+      img_en: 1
+      lidar_en: 1
+      ros_driver_bug_fix: false
+
+    extrin_calib:
+      extrinsic_T: [-0.011, -0.02329, 0.04412]
+      extrinsic_R: [1.0, 0.0, 0.0,
+                    0.0, 1.0, 0.0,
+                    0.0, 0.0, 1.0]
+      Rcl: [0.0, 1.0, 0.0,
+            -0.173648, 0.0, 0.984808,
+            0.984808, 0.0, 0.173648]
+      Pcl: [0.0235, 0.07313, -0.02379]
+
+    time_offset:
+      imu_time_offset: 0.0
+      img_time_offset: 0.0      # realsense global_time_enabled; refine with Kalibr in Phase 4
+      exposure_time_init: 0.0
+      lidar_time_offset: 0.0
+
+    preprocess:
+      point_filter_num: 1
+      filter_size_surf: 0.1
+      lidar_type: 1             # Livox CustomMsg
+      scan_line: 4
+      # 0.2 m (Mid-360 minimum is 0.1 m). With 0.5 m, setting the pod on the floor made VIO jump
+      # (26 deg yaw, office_loop, 1 of 2 runs): everything the camera saw was inside the blind radius, so
+      # the scan depth map could not reject occluded visual map points. 0.2 m: 4/4 runs fine.
+      # The operator / robot body is removed by cloud_crop (config/robots/*.yaml) instead.
+      blind: 0.2
+      # Upstream "hilti_en" only keeps every 4th image (img_cbk): 30 Hz IR -> 7.5 Hz VIO.
+      # FAST-LIVO2 expects a ~10 Hz camera; at 30 Hz unsynced it diverged in 1 of 2 office_loop replays.
+      hilti_en: true
+
+    vio:
+      max_iterations: 5
+      outlier_threshold: 1000
+      img_point_cov: 100
+      patch_size: 8
+      patch_pyrimid_level: 4
+      normal_en: true
+      raycast_en: false
+      inverse_composition_en: false
+      exposure_estimate_en: true   # IR auto exposure is on
+      inv_expo_cov: 0.1
+
+    imu:
+      imu_en: true
+      imu_int_frame: 30
+      acc_cov: 0.5
+      gyr_cov: 0.3
+      b_acc_cov: 0.0001
+      b_gyr_cov: 0.0001
+
+    lio:
+      max_iterations: 5
+      dept_err: 0.02
+      beam_err: 0.05
+      min_eigen_value: 0.0025
+      voxel_size: 0.5
+      max_layer: 2
+      max_points_num: 50
+      layer_init_num: [5, 5, 5, 5, 5]
+
+    local_map:
+      map_sliding_en: true      # bounded memory on long runs
+      half_map_size: 100
+      sliding_thresh: 8.0
+
+    uav:
+      imu_rate_odom: false
+      gravity_align_en: false   # keep world = start-up IMU frame like FAST-LIO; levelled downstream
+
+    publish:
+      dense_map_en: true
+      pub_effect_point_en: false
+      pub_plane_en: false
+      pub_scan_num: 1
+      blind_rgb_points: 0.0
+
+    evo:
+      seq_name: "pod"
+      pose_output_en: false
+
+    pcd_save:
+      pcd_save_en: false        # pod_tools map_saver records /cloud_registered instead
+      type: 0
+      colmap_output_en: false
+      filter_size_pcd: 0.15
+      interval: -1
+
+    image_save:
+      img_save_en: false
+      interval: 1

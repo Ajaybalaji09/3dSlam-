@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400.0mm" height="1000.0mm" viewBox="0 0 1400.0 1000.0">
+<!-- red: cut holes, black: board outline, blue: marker placement (score/mark only) -->
+<rect x="0" y="0" width="1400.0" height="1000.0" fill="none" stroke="black" stroke-width="0.2"/>
+<circle cx="450.0" cy="700.0" r="120.0" fill="none" stroke="red" stroke-width="0.2"/>
+<circle cx="450.0" cy="300.0" r="120.0" fill="none" stroke="red" stroke-width="0.2"/>
+<circle cx="950.0" cy="700.0" r="120.0" fill="none" stroke="red" stroke-width="0.2"/>
+<circle cx="950.0" cy="300.0" r="120.0" fill="none" stroke="red" stroke-width="0.2"/>
+<rect x="50.0" y="50.0" width="200.0" height="200.0" fill="none" stroke="blue" stroke-width="0.2"/>
+<rect x="1150.0" y="50.0" width="200.0" height="200.0" fill="none" stroke="blue" stroke-width="0.2"/>
+<rect x="50.0" y="750.0" width="200.0" height="200.0" fill="none" stroke="blue" stroke-width="0.2"/>
+<rect x="1150.0" y="750.0" width="200.0" height="200.0" fill="none" stroke="blue" stroke-width="0.2"/>
+</svg>

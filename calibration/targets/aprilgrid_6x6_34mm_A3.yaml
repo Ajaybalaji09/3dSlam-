@@ -1,0 +1,7 @@
+# Kalibr target for aprilgrid_6x6_34mm_A3.pdf. After printing, MEASURE one tag's black square
+# (outer edge) with a ruler and put the real value in tagSize (metres): printers scale.
+target_type: 'aprilgrid'
+tagCols: 6
+tagRows: 6
+tagSize: 0.034        # metres, edge of one tag
+tagSpacing: 0.3    # gap / tagSize

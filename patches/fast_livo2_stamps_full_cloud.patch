@@ -1,0 +1,83 @@
+diff --git a/include/LIVMapper.h b/include/LIVMapper.h
+index 7477e2f..aaf9a59 100644
+--- a/include/LIVMapper.h
++++ b/include/LIVMapper.h
+@@ -171,6 +171,7 @@ public:
+   rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr sub_imu;
+   rclcpp::Subscription<sensor_msgs::msg::Image>::SharedPtr sub_img;
+   rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr pubLaserCloudFullRes;
++  rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr pubLaserCloudRGB;  // pod patch: coloured points
+   rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr pubNormal;
+   rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr pubSubVisualMap;
+   rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr pubLaserCloudEffect;
+diff --git a/src/LIVMapper.cpp b/src/LIVMapper.cpp
+index d67d140..9168435 100755
+--- a/src/LIVMapper.cpp
++++ b/src/LIVMapper.cpp
+@@ -267,6 +267,7 @@ void LIVMapper::initializeSubscribersAndPublishers(rclcpp::Node::SharedPtr &node
+   sub_img = this->node->create_subscription<sensor_msgs::msg::Image>(img_topic, 200000, std::bind(&LIVMapper::img_cbk, this, std::placeholders::_1));
+   
+   pubLaserCloudFullRes = this->node->create_publisher<sensor_msgs::msg::PointCloud2>("/cloud_registered", 100);
++  pubLaserCloudRGB = this->node->create_publisher<sensor_msgs::msg::PointCloud2>("/cloud_registered_rgb", 100);
+   pubNormal = this->node->create_publisher<visualization_msgs::msg::MarkerArray>("/visualization_marker", 100);
+   pubSubVisualMap = this->node->create_publisher<sensor_msgs::msg::PointCloud2>("/cloud_visual_sub_map_before", 100);
+   pubLaserCloudEffect = this->node->create_publisher<sensor_msgs::msg::PointCloud2>("/cloud_effected", 100);
+@@ -1252,28 +1253,35 @@ void LIVMapper::publish_frame_world(const rclcpp::Publisher<sensor_msgs::msg::Po
+   }
+ 
+   /*** Publish Frame ***/
+-  sensor_msgs::msg::PointCloud2 laserCloudmsg;
++  // pod patch: stamp with the measurement time (was now()), publish the full deskewed scan segment of
++  // every LiDAR update on /cloud_registered (as FAST-LIO does; LIVO mode used to publish only the
++  // camera-visible coloured points there), and the coloured points on /cloud_registered_rgb.
++  double update_time = 0.0;
++  if (LidarMeasures.lio_vio_flg == VIO) {
++    update_time = LidarMeasures.measures.back().vio_time;
++  } else { // LIO / LO
++    update_time = LidarMeasures.last_lio_update_time;
++  }
+   if (slam_mode_ == LIVO && LidarMeasures.lio_vio_flg == VIO)
+   {
+-    pcl::toROSMsg(*laserCloudWorldRGB, laserCloudmsg);
++    sensor_msgs::msg::PointCloud2 rgbmsg;
++    pcl::toROSMsg(*laserCloudWorldRGB, rgbmsg);
++    rgbmsg.header.stamp = sec2Stamp(update_time);
++    rgbmsg.header.frame_id = "camera_init";
++    pubLaserCloudRGB->publish(rgbmsg);
+   }
+-  if (slam_mode_ == ONLY_LIO || slam_mode_ == ONLY_LO)
+-  { 
+-    pcl::toROSMsg(*pcl_w_wait_pub, laserCloudmsg); 
++  else
++  {
++    sensor_msgs::msg::PointCloud2 laserCloudmsg;
++    pcl::toROSMsg(*pcl_w_wait_pub, laserCloudmsg);
++    laserCloudmsg.header.stamp = sec2Stamp(update_time);
++    laserCloudmsg.header.frame_id = "camera_init";
++    pubLaserCloudFullRes->publish(laserCloudmsg);
+   }
+-  laserCloudmsg.header.stamp = this->node->get_clock()->now(); //.fromSec(last_timestamp_lidar);
+-  laserCloudmsg.header.frame_id = "camera_init";
+-  pubLaserCloudFullRes->publish(laserCloudmsg);
+ 
+   /**************** save map ****************/
+   /* 1. make sure you have enough memories
+   /* 2. noted that pcd save will influence the real-time performences **/
+-  double update_time = 0.0;
+-  if (LidarMeasures.lio_vio_flg == VIO) {
+-    update_time = LidarMeasures.measures.back().vio_time;
+-  } else { // LIO / LO
+-    update_time = LidarMeasures.measures.back().lio_time;
+-  }
+   std::stringstream ss_time;
+   ss_time << std::fixed << std::setprecision(6) << update_time;
+ 
+@@ -1414,7 +1422,7 @@ void LIVMapper::publish_odometry(const rclcpp::Publisher<nav_msgs::msg::Odometry
+ {
+   odomAftMapped.header.frame_id = "camera_init";
+   odomAftMapped.child_frame_id = "aft_mapped";
+-  odomAftMapped.header.stamp = this->node->get_clock()->now(); //.ros::Time()fromSec(last_timestamp_lidar);
++  odomAftMapped.header.stamp = sec2Stamp(LidarMeasures.last_lio_update_time);  // pod patch: was now()
+   set_posestamp(odomAftMapped.pose.pose);
+ 
+   static std::shared_ptr<tf2_ros::TransformBroadcaster> br;

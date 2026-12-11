@@ -1,0 +1,20 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index af27e8a..2cbc3c1 100755
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -148,9 +148,13 @@ ament_target_dependencies(imu_proc ${dependencies})
+ ament_target_dependencies(laser_mapping ${dependencies})
+ 
+ # linking libraries or executables to public dependencies
++# pod: locate vikit libraries in the colcon install prefixes (upstream hard-coded
++# ${CMAKE_SOURCE_DIR}/../../install/..., which breaks when the package is not at src/<pkg>)
++find_library(VIKIT_COMMON_LIB vikit_common REQUIRED HINTS ${CMAKE_INSTALL_PREFIX}/../vikit_common/lib)
++find_library(VIKIT_ROS_LIB vikit_ros REQUIRED HINTS ${CMAKE_INSTALL_PREFIX}/../vikit_ros/lib)
+ target_link_libraries(laser_mapping 
+-    ${CMAKE_SOURCE_DIR}/../../install/vikit_common/lib/libvikit_common.so 
+-    ${CMAKE_SOURCE_DIR}/../../install/vikit_ros/lib/libvikit_ros.so
++    ${VIKIT_COMMON_LIB}
++    ${VIKIT_ROS_LIB}
+     ${COMMON_DEPENDENCIES}
+ )
+ target_link_libraries(vio ${COMMON_DEPENDENCIES})

@@ -1,0 +1,36 @@
+# colcon build outputs
+build/
+install/
+log/
+
+# Third-party sources: re-created with `vcs import src < pod.repos`,
+# then patches/ applied (see README "Build")
+src/livox_ros_driver2/
+src/third_party/
+
+# Local-only dependency builds and evaluated-but-unused candidates
+deps/
+candidates/
+
+# Recorded data: bags are GBs; keep only the bag table
+bags/*
+!bags/README.md
+
+# Generated results (maps, PCDs, trajectories, logs, plots)
+results/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# Claude Code local settings
+.claude/settings.local.json
