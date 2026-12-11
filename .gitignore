@@ -34,3 +34,6 @@ __pycache__/
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# MkDocs output
+site/

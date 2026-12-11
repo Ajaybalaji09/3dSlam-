@@ -1,0 +1,83 @@
+# Documentation site. Local preview:  pip install -r docs/requirements.txt && mkdocs serve
+# Published to GitHub Pages by .github/workflows/docs.yml on every push to the default branch.
+site_name: LVIO SLAM pod
+site_description: LiDAR-visual-inertial SLAM sensor pod (Livox Mid-360S + RealSense D435i, ROS 2 Humble)
+# repo_url: https://github.com/<owner>/<repo>   # set this to show a GitHub link in the header
+docs_dir: docs
+strict: true
+hooks:
+  - docs/hooks/print_files.py      # serves print/*.STL for download
+exclude_docs: |
+  hooks/
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: teal
+      toggle: {icon: material/weather-night, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: teal
+      toggle: {icon: material/weather-sunny, name: Light mode}
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.instant
+    - toc.follow
+    - search.highlight
+    - content.code.copy
+  icon:
+    logo: material/radar
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Build: getting-started.md
+      - Running the pod: running.md
+      - 3D-printed parts: hardware.md
+  - Design:
+      - Architecture: architecture.md
+      - Robot integration: robot-integration.md
+      - Configuration: configuration.md
+  - Calibration: calibration.md
+  - Results:
+      - Results so far: results.md
+      - Test bags: bags.md
+  - Project:
+      - Progress log: progress.md
+      - Known issues and next steps: roadmap.md
+      - Build plan: plan.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.snippets:
+      # Pages that mirror files kept elsewhere in the repo include them, so there is one copy.
+      base_path: [!relative $config_dir]
+      check_paths: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format

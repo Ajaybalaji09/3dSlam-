@@ -5,6 +5,8 @@ and **Intel RealSense D435i** (mounted upside down, IR stream for VIO), on ROS 2
 It runs handheld or mounted on a robot (`config/robots/<mount>.yaml`). The robot gets gravity-levelled
 odometry in `base_link`, TF `map -> odom -> base_link`, a saved map, and a localization mode.
 
+- **Documentation site:** built from `docs/` with MkDocs and published to GitHub Pages by
+  `.github/workflows/docs.yml`. Local preview: `pip install -r docs/requirements.txt && mkdocs serve`
 - Build plan: [`LVIO_SLAM_POD_PLAN.md`](LVIO_SLAM_POD_PLAN.md) (phases 0-8 with acceptance checks)
 - Detailed log, measurements and decisions: [`docs/progress.md`](docs/progress.md)
 - Recorded test bags: [`bags/README.md`](bags/README.md)
@@ -66,9 +68,10 @@ pod.repos               pinned third-party sources (vcs import src < pod.repos)
 patches/                local patches for third-party code (applied in the Dockerfile too)
 docker/                 Dockerfile (ros:humble-perception, everything built with -j2)
 deps/                   Sophus 1.22.10, installed header-only (COLCON_IGNORE)
-docs/progress.md        phase-by-phase log
+mkdocs.yml, docs/       documentation site; docs/progress.md is the phase-by-phase log
 bags/                   test bags + README table
 results/<bag>/          trajectories (TUM), maps (PCD), rendered images, logs
+print/                  STL files of the 3D-printed mount parts (print/README.md)
 calibration/            AprilGrid and FAST-Calib targets (PDF/SVG/YAML) + procedure
 src/
   pod_bringup/          launch files (sensors, lio, livo, pod, view_map); sensor and robot configs

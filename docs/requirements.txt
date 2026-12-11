@@ -1,0 +1,4 @@
+# Documentation site build (mkdocs.yml). Pinned so CI builds the same site as a local preview.
+mkdocs==1.6.1
+mkdocs-material==9.5.50
+pymdown-extensions==10.21.3

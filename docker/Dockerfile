@@ -5,7 +5,11 @@
 FROM ros:humble-perception
 
 ARG DEBIAN_FRONTEND=noninteractive
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# GTSAM 4.1.1 is not in Ubuntu 22.04: take it from the borglab PPA (same build as the dev PC;
+# the PPA has amd64 and arm64)
+RUN apt-get update && apt-get install -y --no-install-recommends software-properties-common \
+ && add-apt-repository -y ppa:borglab/gtsam-release-4.1 \
+ && apt-get update && apt-get install -y --no-install-recommends \
       git cmake build-essential python3-vcstool python3-colcon-common-extensions \
       libeigen3-dev libpcl-dev libopencv-dev libgoogle-glog-dev libboost-all-dev \
       libgtsam-dev libgtsam-unstable-dev libceres-dev libtbb-dev \
