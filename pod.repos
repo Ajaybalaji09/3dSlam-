@@ -1,10 +1,10 @@
-# Pinned third-party sources. Import with:  vcs import src < pod.repos
+# Pinned third-party sources. Import with:  vcs import --recursive src < pod.repos
 repositories:
   livox_ros_driver2:
     type: git
     url: https://github.com/Livox-SDK/livox_ros_driver2.git
     version: 21445540f0d100dc86a7e6df312dd70bbdb4afdf
-  third_party/FAST_LIO_ROS2:
+  third_party/FAST_LIO_ROS2:    # has a submodule (include/ikd-Tree): import with --recursive
     type: git
     url: https://github.com/Ericsii/FAST_LIO_ROS2.git
     version: 2fffc570a25d0df172720bac034fbdb6a13d2162

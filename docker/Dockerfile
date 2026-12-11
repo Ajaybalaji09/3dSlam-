@@ -34,7 +34,7 @@ RUN git clone -b 1.22.10 https://github.com/strasdat/Sophus.git /opt/Sophus \
 WORKDIR /pod_ws
 COPY pod.repos /pod_ws/pod.repos
 COPY patches /pod_ws/patches
-RUN mkdir -p src && vcs import src < pod.repos \
+RUN mkdir -p src && vcs import --recursive src < pod.repos \
  && git -C src/third_party/FAST-LIVO2 apply /pod_ws/patches/fast_livo2_vikit_lib_path.patch \
  && git -C src/third_party/FAST-LIVO2 apply /pod_ws/patches/fast_livo2_stamps_full_cloud.patch
 COPY src/pod_bringup src/pod_bringup

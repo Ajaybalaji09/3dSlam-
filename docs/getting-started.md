@@ -36,7 +36,7 @@ this image on every push and runs a CAD-extrinsics sanity check inside it.
 
 ```bash
 cd ~/ws_livox
-vcs import src < pod.repos                     # fresh checkout only
+vcs import --recursive src < pod.repos         # fresh checkout only; --recursive fetches ikd-Tree
 git -C src/third_party/FAST-LIVO2 apply ../../../patches/fast_livo2_vikit_lib_path.patch
 git -C src/third_party/FAST-LIVO2 apply ../../../patches/fast_livo2_stamps_full_cloud.patch
 src/pod_tools/scripts/safe_build.sh            # all packages
@@ -64,7 +64,7 @@ source install/setup.bash
 ```
 LVIO_SLAM_POD_PLAN.md   build plan
 mkdocs.yml, docs/       this documentation site, and the progress log
-pod.repos               pinned third-party sources (vcs import src < pod.repos)
+pod.repos               pinned third-party sources (vcs import --recursive src < pod.repos)
 patches/                local patches for third-party code (applied in the Dockerfile too)
 docker/                 Dockerfile (ros:humble-perception, everything built with -j2)
 deps/                   Sophus 1.22.10, installed header-only (COLCON_IGNORE, not in git)
